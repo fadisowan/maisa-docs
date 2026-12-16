@@ -1,0 +1,14 @@
+/* هوية ميساء: نبيتي #7a1c38، داكن #120a0d، عاجي #fbf7f4، وردي ذهبي #e7b9a4 */
+:root { --sl-font: 'IBM Plex Sans Arabic', 'SF Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif; --sl-content-width: 50rem; --sl-sidebar-width: 19rem;
+  --sl-color-accent-low: #3a1220; --sl-color-accent: #e7b9a4; --sl-color-accent-high: #f3d6c8; --sl-color-text-accent: #e7b9a4; --sl-color-text-invert: #1d0d13;
+  --sl-color-white: #fbf2ee; --sl-color-gray-1: #eadcd6; --sl-color-gray-2: #d5c3bd; --sl-color-gray-3: #a8928d; --sl-color-gray-4: #6d5a58; --sl-color-gray-5: #3b2a2e; --sl-color-gray-6: #1f1317; --sl-color-black: #120a0d; }
+:root[data-theme='light'] { --sl-color-accent-low: #f6e3de; --sl-color-accent: #7a1c38; --sl-color-accent-high: #5a1229; --sl-color-text-accent: #7a1c38; --sl-color-text-invert: #fbf7f4;
+  --sl-color-white: #241318; --sl-color-gray-1: #3a272c; --sl-color-gray-2: #4f3a3f; --sl-color-gray-3: #6b5558; --sl-color-gray-4: #a08e8c; --sl-color-gray-5: #dccfc9; --sl-color-gray-6: #f3ebe6; --sl-color-gray-7: #f8f2ee; --sl-color-black: #fbf7f4; }
+.sl-markdown-content { line-height: 1.9; }
+.sl-markdown-content :is(h1, h2, h3), .hero h1 { line-height: 1.45; letter-spacing: 0; }
+.sl-markdown-content table { display: table; width: 100%; table-layout: auto; }
+.sl-markdown-content td { vertical-align: top; min-width: 7rem; }
+.sl-markdown-content img { border-radius: 18px; }
+.card { border-radius: 18px; border-color: var(--sl-color-gray-5); }
+.site-title { font-weight: 700; }
+@media (max-width: 50rem) { .sl-markdown-content table { display: block; overflow-x: auto; } }

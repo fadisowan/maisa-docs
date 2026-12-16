@@ -1,0 +1,248 @@
+{
+ "groups": [
+  {
+   "slug": "colors",
+   "title": "الألوان والوضع الداكن"
+  },
+  {
+   "slug": "shapes",
+   "title": "الخطوط والأشكال"
+  },
+  {
+   "slug": "motion",
+   "title": "الحركة"
+  },
+  {
+   "slug": "card",
+   "title": "بطاقة المنتج: الشكل"
+  },
+  {
+   "slug": "card-parts",
+   "title": "بطاقة المنتج: المحتوى والشراء"
+  },
+  {
+   "slug": "home",
+   "title": "أقسام سلة في الصفحة الرئيسية"
+  },
+  {
+   "slug": "listing",
+   "title": "صفحات التصنيف والبحث"
+  },
+  {
+   "slug": "product",
+   "title": "صفحة المنتج"
+  },
+  {
+   "slug": "cart",
+   "title": "السلة"
+  },
+  {
+   "slug": "announce",
+   "title": "شريط الإعلان والتوقيت"
+  },
+  {
+   "slug": "whatsapp",
+   "title": "واتساب"
+  },
+  {
+   "slug": "extras",
+   "title": "مزايا عامة"
+  },
+  {
+   "slug": "help",
+   "title": "صفحة المساعدة"
+  },
+  {
+   "slug": "header",
+   "title": "رأس الصفحة"
+  },
+  {
+   "slug": "search",
+   "title": "البحث"
+  },
+  {
+   "slug": "mega",
+   "title": "القائمة الكبيرة"
+  },
+  {
+   "slug": "footer",
+   "title": "تذييل الصفحة"
+  }
+ ],
+ "own": [
+  {
+   "slug": "hero",
+   "title": "الواجهة الرئيسية"
+  },
+  {
+   "slug": "trust",
+   "title": "شريط الثقة"
+  },
+  {
+   "slug": "new",
+   "title": "وصل حديثاً بتبويبات"
+  },
+  {
+   "slug": "look",
+   "title": "أكملي الإطلالة"
+  },
+  {
+   "slug": "best",
+   "title": "الأكثر طلباً"
+  },
+  {
+   "slug": "offer",
+   "title": "عروض الساعة"
+  },
+  {
+   "slug": "reviews",
+   "title": "آراء العميلات"
+  },
+  {
+   "slug": "categories",
+   "title": "قائمة التصنيفات"
+  },
+  {
+   "slug": "orbit",
+   "title": "المدار"
+  },
+  {
+   "slug": "words",
+   "title": "الكلمة نافذة"
+  },
+  {
+   "slug": "feature",
+   "title": "بنرات"
+  },
+  {
+   "slug": "gallery",
+   "title": "تسوّقي من انستقرام"
+  },
+  {
+   "slug": "faq",
+   "title": "الأسئلة الشائعة"
+  },
+  {
+   "slug": "recent",
+   "title": "شاهدتِ مؤخراً"
+  },
+  {
+   "slug": "occasions",
+   "title": "وش المناسبة؟"
+  },
+  {
+   "slug": "brands",
+   "title": "دور الأزياء (الماركات)"
+  },
+  {
+   "slug": "drop",
+   "title": "الإصدار المحدود"
+  },
+  {
+   "slug": "journal",
+   "title": "المجلة (المدونة)"
+  },
+  {
+   "slug": "manifesto",
+   "title": "بيان الدار"
+  },
+  {
+   "slug": "club",
+   "title": "النادي والتطبيق"
+  },
+  {
+   "slug": "gifts",
+   "title": "دليل الهدايا"
+  },
+  {
+   "slug": "vitrine",
+   "title": "فاترينة المجوهرات"
+  },
+  {
+   "slug": "bundle",
+   "title": "يُشترى معاً"
+  },
+  {
+   "slug": "fragrance",
+   "title": "العطور والجمال"
+  },
+  {
+   "slug": "rack",
+   "title": "الرفّ"
+  },
+  {
+   "slug": "chapters",
+   "title": "المشاهد"
+  },
+  {
+   "slug": "tv",
+   "title": "الفيديو القصير (TV)"
+  },
+  {
+   "slug": "coupons",
+   "title": "الكوبونات"
+  },
+  {
+   "slug": "tiers",
+   "title": "كل ما زاد طلبك زاد خصمك"
+  },
+  {
+   "slug": "tailoring",
+   "title": "التفصيل على المقاس"
+  },
+  {
+   "slug": "giftbox",
+   "title": "صمّمي صندوق هديتك"
+  },
+  {
+   "slug": "quiz",
+   "title": "اختبار «وش يناسبكِ؟»"
+  }
+ ],
+ "salla": [
+  {
+   "slug": "enhanced-slider",
+   "title": "صور متحركة (محسنة)"
+  },
+  {
+   "slug": "photos-slider-with-text",
+   "title": "صور متحركة مع نصوص"
+  },
+  {
+   "slug": "main-links",
+   "title": "روابط سريعة"
+  },
+  {
+   "slug": "featured-products",
+   "title": "منتجات مميزة"
+  },
+  {
+   "slug": "featured-products-special-offer",
+   "title": "عرض خاص + منتجات"
+  },
+  {
+   "slug": "featured-products-special-product",
+   "title": "منتج مميز + منتجات"
+  },
+  {
+   "slug": "slider-products-with-header",
+   "title": "منتجات متحركة مع خلفية"
+  },
+  {
+   "slug": "enhanced-square-banners",
+   "title": "صور مربعة (محسنة)"
+  },
+  {
+   "slug": "brands",
+   "title": "الماركات التجارية"
+  },
+  {
+   "slug": "custom-testimonials",
+   "title": "آراء عملاء مخصصة"
+  },
+  {
+   "slug": "blog",
+   "title": "المدونة"
+  }
+ ]
+}

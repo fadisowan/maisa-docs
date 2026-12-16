@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://fadisowan.github.io/maisa-docs/sitemap-index.xml
