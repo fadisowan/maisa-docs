@@ -10,7 +10,7 @@ export default defineConfig({
     customCss: ['./src/styles/custom.css'],
     sidebar: [
       { label: 'الرئيسية', link: '/' },
-      { label: 'البداية', items: [{ label: 'ابدئي هنا', slug: 'docs/start' }, { label: 'الشعار', slug: 'docs/logo' }, { label: 'ترتيب الصفحة حسب متجرك', slug: 'docs/layouts' }, { label: 'أشكال بطاقة المنتج', slug: 'docs/cards' }, { label: 'الصور', slug: 'docs/images' }] },
+      { label: 'البداية', items: [{ label: 'ابدأ هنا', slug: 'docs/start' }, { label: 'الشعار', slug: 'docs/logo' }, { label: 'ترتيب الصفحة حسب متجرك', slug: 'docs/layouts' }, { label: 'أشكال بطاقة المنتج', slug: 'docs/cards' }, { label: 'الصور', slug: 'docs/images' }] },
       { label: 'الإعدادات العامة', collapsed: true, items: [{ label: 'كل المجموعات', slug: 'settings' }, ...items('settings', site.groups)] },
       { label: 'أقسام الصفحة الرئيسية', collapsed: true, items: [{ label: 'كل الأقسام', slug: 'sections' }, { label: `أقسام ميساء (${site.own.length})`, collapsed: true, items: items('sections', site.own) }, { label: `أقسام إضافية (${site.salla.length})`, collapsed: true, items: items('sections', site.salla) }] },
       { label: 'المساعدة', items: [{ label: 'أسئلة تتكرر', slug: 'docs/faq' }, { label: 'الدعم', slug: 'docs/support' }] },
