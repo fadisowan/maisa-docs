@@ -12,3 +12,9 @@
 .card { border-radius: 18px; border-color: var(--sl-color-gray-5); }
 .site-title { font-weight: 700; }
 @media (max-width: 50rem) { .sl-markdown-content table { display: block; overflow-x: auto; } }
+/* ثلاث لقطات جوال بجانب بعض */
+.phones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.phones p { margin: 0 !important; }
+.phones > * + * { margin-top: 0 !important; }
+.sl-markdown-content img { border: 1px solid var(--sl-color-gray-5); }
+@media (max-width: 40rem) { .phones { grid-template-columns: repeat(3, 68%); overflow-x: auto; scroll-snap-type: x proximity; } .phones p { scroll-snap-align: start; } }
