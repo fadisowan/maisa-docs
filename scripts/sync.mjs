@@ -7,7 +7,7 @@ const ar = (v) => (v && typeof v === 'object' ? v.ar : v) || '';
 const plain = (h) => ar(h).replace(/<[^>]+>/g, ' ').replace(/[\u200e\u200f]/g, '').replace(/\s+/g, ' ').trim();
 const cell = (s) => plain(s).replace(/\|/g, '\\|').replace(/[<>{}]/g, (c) => `&#${c.charCodeAt(0)};`);
 const kinds = { switch: 'تشغيل أو إيقاف', text: 'نص', textarea: 'نص طويل', image: 'صورة', color: 'لون', integer: 'رقم', collection: 'قائمة عناصر', 'variable-list': 'رابط', datetime: 'تاريخ ووقت' };
-const sources = { products: 'منتجات من متجرك', categories: 'تصنيفات من متجرك', brands: 'ماركات من متجرك', tags: 'وسوم من متجرك' };
+const sources = { products: 'منتجات من متجرك', categories: 'تصنيفات من متجرك', brands: 'ماركات من متجرك', tags: 'وسوم من متجرك', products_tags: 'وسم من متجرك' };
 function values(f) {
   if (f.options?.length) return f.options.map((o) => cell(o.label)).join('، ');
   if (sources[f.source]) return sources[f.source];
@@ -36,6 +36,7 @@ const groupShots = {
   cart: [['s-cart', 'صفحة السلة']], search: [['s-search', 'لوحة البحث على الكمبيوتر']], home: [['ed-home', 'أقسام الصفحة الرئيسية في محرر سلة']], mega: [['s-menu', 'قائمة منسدلة بالتصنيفات الفرعية']],
 };
 groupShots.colors.push(['identities', 'الهويات الجاهزة السبع وألوان ميساء: رأس الصفحة وبطاقات المنتجات في كل هوية']);
+groupShots.colors.push(['band-orbit', 'المدار في الوضع الفاتح: خلفية فاتحة تتبع لون المتجر'], ['band-offer', 'عروض الساعة في الوضع الفاتح'], ['band-rack', 'الرفّ في الوضع الفاتح']);
 
 // لقطة لكل شكل: ملف باسم <البادئة>-<القيمة>.webp لكل قيمة في خيار الشكل، وعنوانها اسم القيمة في المحرر
 const styleFields = { header: [['zv_header_style', 'header']], footer: [['zv_footer_style', 'footer']], card: [['zv_card_look', 'card']],
@@ -60,7 +61,8 @@ write('settings', 'index', 'الإعدادات العامة', 'كل مجموعا
 // الأقسام
 const own = t.components.filter((c) => c.path.startsWith('home.zv-')), salla = t.components.filter((c) => !own.includes(c));
 const name = (c) => ar(c.title).replace(/^ميساء: /, ''), short = (c) => c.path.replace('home.', '').replace(/^zv-/, ''), slug = (c) => (salla.includes(c) && own.some((o) => short(o) === short(c)) ? `salla-${short(c)}` : short(c));
-const about = (c) => plain(c.fields.find((f) => f.type === 'static' && f.id === 'zv_about')?.value) || 'قسم من أقسام سلة الأساسية بتصميم ميساء.';
+const noAbout = { 'home.zv-recent': 'المنتجات التي شاهدها العميل في متجرك. لا يظهر القسم لمن لم يفتح أي منتج بعد.', 'home.zv-coupons': 'بطاقات بأكواد الخصم ينسخها العميل بضغطة. أنشئ الكوبون نفسه في سلة أولاً. لا يظهر القسم بدون كوبون.', 'home.zv-tiers': 'مستويات الخصم في متجرك، مرتبة من الأقل إلى الأعلى. أنشئ العرض نفسه في سلة أولاً. لا يظهر القسم بدون مستويات.' };
+const about = (c) => plain(c.fields.find((f) => f.type === 'static' && f.id === 'zv_about')?.value) || noAbout[c.path] || 'قسم من أقسام سلة الأساسية بتصميم ميساء.';
 t.components.forEach((c) => write('sections', slug(c), name(c), about(c), `${about(c)}\n\n${c.path.startsWith('home.zv-') ? shot(slug(c), `قسم «${name(c)}» في متجر الديمو`) : ''}${own.includes(c) ? styles(slug(c), c.fields) : ''}## خيارات القسم\n\n${head}${table(c.fields).join('\n')}`, own.includes(c) ? own.indexOf(c) + 2 : 100 + salla.indexOf(c)));
 const list = (cs) => `| القسم | ما هو، ومتى يناسبك |\n| --- | --- |\n${cs.map((c) => `| [${name(c)}](/maisa-docs/sections/${slug(c)}/) | ${about(c)} |`).join('\n')}`;
 write('sections', 'index', 'أقسام الصفحة الرئيسية', 'كل الأقسام المتاحة في ثيم ميساء', `أضف القسم من «تخصيص» ← «الصفحة الرئيسية»، ثم رتّبه بالسحب. الصفحة الأنسب من 6 إلى 9 أقسام.\n\n${shot('ed-home', 'أقسام الصفحة الرئيسية في محرر سلة')}## أقسام ميساء (${own.length})\n\n${list(own)}\n\n## أقسام إضافية (${salla.length})\n\n${list(salla)}`, 1);
