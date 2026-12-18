@@ -33,8 +33,17 @@ const groupShots = {
   shapes: [['ed-shapes', 'خيارات الخط والزوايا والأزرار']], motion: [['ed-motion', 'خيارات الحركة']],
   card: [['s-card', 'بطاقة المنتج الكلاسيكية في الوضع الفاتح'], ['new', 'بطاقة اللوحة العائمة في الوضع الداكن']],
   'card-parts': [['s-quick', 'النظرة السريعة']], listing: [['s-listing', 'صفحة التصنيف']], product: [['s-product', 'صفحة المنتج']],
-  cart: [['s-cart', 'صفحة السلة']], search: [['s-search', 'شاشة البحث']], home: [['ed-home', 'أقسام الصفحة الرئيسية في محرر سلة']], mega: [['s-menu', 'قائمة منسدلة بالتصنيفات الفرعية']],
+  cart: [['s-cart', 'صفحة السلة']], search: [['s-search', 'لوحة البحث على الكمبيوتر']], home: [['ed-home', 'أقسام الصفحة الرئيسية في محرر سلة']], mega: [['s-menu', 'قائمة منسدلة بالتصنيفات الفرعية']],
 };
+groupShots.colors.push(['identities', 'الهويات الجاهزة السبع وألوان ميساء: رأس الصفحة وبطاقات المنتجات في كل هوية']);
+
+// لقطة لكل شكل: ملف باسم <البادئة>-<القيمة>.webp لكل قيمة في خيار الشكل، وعنوانها اسم القيمة في المحرر
+const styleFields = { header: [['zv_header_style', 'header']], footer: [['zv_footer_style', 'footer']], card: [['zv_card_look', 'card']],
+  hero: [['hero_style', 'hero'], ['lens_window', 'hero-lens']], vitrine: [['layout', 'vitrine']], best: [['layout', 'best']], categories: [['layout', 'categories']],
+  words: [['layout', 'words']], bundle: [['layout', 'bundle']], fragrance: [['layout', 'fragrance']], chapters: [['display_mode', 'chapters']], tailoring: [['layout', 'tailoring']] };
+const styles = (slug, fields) => { const out = (styleFields[slug] || []).flatMap(([id, pre]) => { const f = fields.find((x) => x.id === id); return (f?.options || []).filter((o) => fs.existsSync(path.join(shotsDir, `${pre}-${o.value}.webp`))).map((o) => `**${pre === 'hero-lens' ? `${plain(f.label)}: ` : ''}${plain(o.label)}**\n\n![${plain(f.label)}: ${plain(o.label)}](../../../assets/shots/${pre}-${o.value}.webp)\n\n`); });
+  const f0 = fields.find((x) => x.id === styleFields[slug]?.[0]?.[0]);
+  return out.length ? `## الأشكال\n\nتختار الشكل من «${plain(f0.label)}». اللقطات بمحتوى تجريبي.\n\n${out.join('')}` : ''; };
 
 // الإعدادات العامة: كل عنوان في «تخصيص» صفحة
 const groups = []; let g;
@@ -45,14 +54,14 @@ for (const f of t.settings) {
     else if (f.format === 'description' && g) g.notes.push(plain(f.value ?? f.label));
   } else if (g) g.fields.push(f);
 }
-groups.forEach((x, i) => write('settings', x.slug, x.title, x.about, `${x.about}\n\n${(groupShots[x.slug] || []).map(([f, a]) => shot(f, a)).join('')}${x.notes.map((n) => `:::note\n${n}\n:::\n`).join('\n')}\n${table(x.fields).length ? head + table(x.fields).join('\n') : ''}`, i + 2));
+groups.forEach((x, i) => write('settings', x.slug, x.title, x.about, `${x.about}\n\n${(groupShots[x.slug] || []).map(([f, a]) => shot(f, a)).join('')}${x.notes.map((n) => `:::note\n${n}\n:::\n`).join('\n')}\n${styles(x.slug, x.fields)}${table(x.fields).length ? (styles(x.slug, x.fields) ? '## الخيارات\n\n' : '') + head + table(x.fields).join('\n') : ''}`, i + 2));
 write('settings', 'index', 'الإعدادات العامة', 'كل مجموعات الإعدادات في ثيم ميساء', `تجدها في لوحة سلة ← «تصميم المتجر» ← «تخصيص». لكل خيار قيمة جاهزة، فلا يلزمك تغيير شيء حتى يعمل المتجر.\n\n| المجموعة | ما فيها |\n| --- | --- |\n${groups.map((x) => `| [${x.title}](/maisa-docs/settings/${x.slug}/) | ${x.about} |`).join('\n')}`, 1);
 
 // الأقسام
 const own = t.components.filter((c) => c.path.startsWith('home.zv-')), salla = t.components.filter((c) => !own.includes(c));
 const name = (c) => ar(c.title).replace(/^ميساء: /, ''), short = (c) => c.path.replace('home.', '').replace(/^zv-/, ''), slug = (c) => (salla.includes(c) && own.some((o) => short(o) === short(c)) ? `salla-${short(c)}` : short(c));
 const about = (c) => plain(c.fields.find((f) => f.type === 'static' && f.id === 'zv_about')?.value) || 'قسم من أقسام سلة الأساسية بتصميم ميساء.';
-t.components.forEach((c) => write('sections', slug(c), name(c), about(c), `${about(c)}\n\n${c.path.startsWith('home.zv-') ? shot(slug(c), `قسم «${name(c)}» في متجر الديمو`) : ''}## خيارات القسم\n\n${head}${table(c.fields).join('\n')}`, own.includes(c) ? own.indexOf(c) + 2 : 100 + salla.indexOf(c)));
+t.components.forEach((c) => write('sections', slug(c), name(c), about(c), `${about(c)}\n\n${c.path.startsWith('home.zv-') ? shot(slug(c), `قسم «${name(c)}» في متجر الديمو`) : ''}${own.includes(c) ? styles(slug(c), c.fields) : ''}## خيارات القسم\n\n${head}${table(c.fields).join('\n')}`, own.includes(c) ? own.indexOf(c) + 2 : 100 + salla.indexOf(c)));
 const list = (cs) => `| القسم | ما هو، ومتى يناسبك |\n| --- | --- |\n${cs.map((c) => `| [${name(c)}](/maisa-docs/sections/${slug(c)}/) | ${about(c)} |`).join('\n')}`;
 write('sections', 'index', 'أقسام الصفحة الرئيسية', 'كل الأقسام المتاحة في ثيم ميساء', `أضف القسم من «تخصيص» ← «الصفحة الرئيسية»، ثم رتّبه بالسحب. الصفحة الأنسب من 6 إلى 9 أقسام.\n\n${shot('ed-home', 'أقسام الصفحة الرئيسية في محرر سلة')}## أقسام ميساء (${own.length})\n\n${list(own)}\n\n## أقسام إضافية (${salla.length})\n\n${list(salla)}`, 1);
 fs.writeFileSync(new URL('../src/data/site.json', import.meta.url), JSON.stringify({ groups: groups.map(({ slug, title }) => ({ slug, title })), own: own.map((c) => ({ slug: slug(c), title: name(c) })), salla: salla.map((c) => ({ slug: slug(c), title: name(c) })) }, null, 1));
