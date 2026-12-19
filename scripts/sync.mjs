@@ -39,7 +39,7 @@ const groupShots = {
   cart: [['s-cart', 'صفحة السلة']], search: [['s-search', 'لوحة البحث على الكمبيوتر']], home: [['ed-home', 'أقسام الصفحة الرئيسية في محرر سلة']], mega: [['s-menu', 'قائمة منسدلة بالتصنيفات الفرعية']],
 };
 groupShots.colors.push(['identities', 'الهويات الجاهزة السبع وألوان ميساء: رأس الصفحة وبطاقات المنتجات في كل هوية']);
-groupShots.colors.push(['band-orbit', 'المدار في الوضع الفاتح: خلفية فاتحة تتبع لون المتجر'], ['band-offer', 'عروض الساعة في الوضع الفاتح'], ['band-rack', 'الرفّ في الوضع الفاتح']);
+groupShots.colors.push(['band-orbit', 'مدار المنتجات في الوضع الفاتح: خلفية فاتحة تتبع لون المتجر'], ['band-offer', 'عروض مؤقتة في الوضع الفاتح'], ['band-rack', 'رفّ المنتجات في الوضع الفاتح']);
 
 // لقطة لكل شكل: ملف باسم <البادئة>-<القيمة>.webp لكل قيمة في خيار الشكل، وعنوانها اسم القيمة في المحرر
 const styleFields = { header: [['zv_header_style', 'header']], footer: [['zv_footer_style', 'footer']], card: [['zv_card_look', 'card']],
