@@ -14,8 +14,11 @@ function values(f) {
   if (f.format === 'integer' && f.minimum != null) return `رقم من ${f.minimum} إلى ${f.maximum}`;
   return kinds[f.format] || 'اختيار';
 }
+// «لشكل كذا فقط»: من شروط المحرر (conditions) المرتبطة بخيار الشكل نفسه
+const shapeIds = ['layout', 'hero_style'];
+const onlyWith = (f, all) => (f.conditions || []).filter((c) => shapeIds.includes(c.id)).map((c) => all.find((x) => x.id === c.id)?.options?.find((o) => String(o.value) === String(c.value))).filter(Boolean).map((o) => `لشكل «${cell(o.label).split(':')[0]}» فقط.`).join(' ');
 const table = (fields, depth = '') => fields.filter((f) => f.type !== 'static').flatMap((f) => [
-  `| ${depth}${depth ? '' : '**'}${(cell(f.label) || 'العناصر')}${depth ? '' : '**'} | ${values(f)} | ${cell(f.description) || '—'} |`,
+  `| ${depth}${depth ? '' : '**'}${(cell(f.label) || 'العناصر')}${depth ? '' : '**'} | ${values(f)} | ${[cell(f.description), onlyWith(f, fields)].filter(Boolean).join(' ') || '—'} |`,
   ...(f.fields ? table(f.fields, '↳ ') : []),
 ]);
 const head = '| الخيار | القيم | ملاحظة |\n| --- | --- | --- |\n';
@@ -41,10 +44,54 @@ groupShots.colors.push(['band-orbit', 'المدار في الوضع الفاتح
 // لقطة لكل شكل: ملف باسم <البادئة>-<القيمة>.webp لكل قيمة في خيار الشكل، وعنوانها اسم القيمة في المحرر
 const styleFields = { header: [['zv_header_style', 'header']], footer: [['zv_footer_style', 'footer']], card: [['zv_card_look', 'card']],
   hero: [['hero_style', 'hero'], ['lens_window', 'hero-lens']], vitrine: [['layout', 'vitrine']], best: [['layout', 'best']], categories: [['layout', 'categories']],
-  words: [['layout', 'words']], bundle: [['layout', 'bundle']], fragrance: [['layout', 'fragrance']], chapters: [['display_mode', 'chapters']], tailoring: [['layout', 'tailoring']] };
-const styles = (slug, fields) => { const out = (styleFields[slug] || []).flatMap(([id, pre]) => { const f = fields.find((x) => x.id === id); return (f?.options || []).filter((o) => fs.existsSync(path.join(shotsDir, `${pre}-${o.value}.webp`))).map((o) => `**${pre === 'hero-lens' ? `${plain(f.label)}: ` : ''}${plain(o.label)}**\n\n![${plain(f.label)}: ${plain(o.label)}](../../../assets/shots/${pre}-${o.value}.webp)\n\n`); });
-  const f0 = fields.find((x) => x.id === styleFields[slug]?.[0]?.[0]);
-  return out.length ? `## الأشكال\n\nتختار الشكل من «${plain(f0.label)}». اللقطات بمحتوى تجريبي.\n\n${out.join('')}` : ''; };
+  words: [['layout', 'words']], bundle: [['layout', 'bundle']], fragrance: [['layout', 'fragrance']], chapters: [['display_mode', 'chapters']], tailoring: [['layout', 'tailoring']],
+  rack: [['layout', 'rack']], drop: [['layout', 'drop']], reviews: [['layout', 'reviews']], journal: [['read_more', 'journal']], quiz: [['layout', 'quiz']] };
+// شرح الأشكال التي تحتاج إلى شرح، بعد التحقق من كود الثيم: <البادئة>-<القيمة>
+const shapeNotes = {
+  'rack-rail': 'القطع على قضيب يسحبها العميل، وبجانبها لوحة القطعة المختارة بخياراتها وزر الإضافة. لقطته أعلى الصفحة.',
+  'rack-strips': 'شرائح طولية متجاورة، واحدة منها مفتوحة باسمها وسعرها وزر الإضافة. الضغط على شريحة يفتحها.',
+  'rack-index': 'قائمة بأسماء القطع وأسعارها. عند اختيار اسم تتبدّل الصورة وزر الإضافة ورابط التفاصيل.',
+  'rack-rows': 'رف لكل تصنيف. على الكمبيوتر اسم التصنيف ورابط «تسوّق الكل» بجانب الرف، وعلى التابلت والجوال فوقه. الضغط على القطعة يفتح صفحتها، وما زاد عن عرض الشاشة يظهر بالسحب.',
+  'rack-pairs': 'صندوق لكل تصنيف، وصندوقان في السطر على الكمبيوتر والتابلت، وواحد تحت الآخر على الجوال. مع 3 تصنيفات يأخذ الثالث السطر كاملاً.',
+  'drop-panel': 'صورة المنتج في جهة، والنص والعدّاد والزر في الجهة الأخرى. لقطته أعلى الصفحة.',
+  'drop-edition': 'القطعة في الوسط وخلفها عدد قطع الإصدار، وبجانبها المتبقي والعدّاد. لكل قطعة مربع حتى 60، وفوق ذلك شريط ونسبة ما بيع. بدون «عدد قطع الإصدار» لا يظهر الرقم ولا المربعات.',
+  'drop-strip': 'سطر واحد قصير: صورة صغيرة والاسم والمتبقي والعدّاد والسعر والزر.',
+  'drop-cover': 'النص فوق صورة بعرض القسم. إن تركت «الصورة (اختيارية)» فارغة: تظهر صورة المنتج في الجهة المقابلة للنص.',
+  'reviews-split': 'المتوسط وتوزيع النجوم في لوحة، والمراجعات بطاقات بجانبها. لقطته أعلى الصفحة.',
+  'reviews-spotlight': 'رأي واحد كبير مع صورته، وتحته صور صغيرة ينتقل بها العميل بين الآراء. المراجعة التي بلا صورة يظهر لها في الصور الصغيرة أول حرف من الاسم.',
+  'reviews-wall': 'كل الآراء بطاقات بصورها وبأطوال مختلفة، والمتوسط وتوزيع النجوم في شريط فوقها. على الجوال يُختصر الشريط إلى المتوسط ورابط «اكتب تقييمك» إن أضفت أحدهما.',
+  'reviews-lines': 'كل رأي في سطر، وبين السطور خط رفيع.',
+  'journal-none': 'البطاقة كما هي: الصورة والعنوان.',
+  'journal-go': '', 'journal-button': '', 'journal-line': '',
+  'tailoring-around': 'القطعة في الوسط وخياراتها على الجانبين، ورقم كل خيار على مكانه من الصورة. في الشريط تحتها ملخص الاختيار والسعر والزر.',
+  'tailoring-steps': 'خيار واحد في كل مرة، وزر «التالي» ينقل إلى الخيار الذي بعده و«رجوع» إلى الذي قبله. الخيار المطلوب لا يمكن تجاوزه بلا إجابة، وزر الإضافة يظهر عند آخر خيار.',
+  'quiz-center': 'سؤال واحد في لوحة قصيرة، والإجابات أزرار تحته. لقطته أعلى الصفحة.',
+  'quiz-split': 'صورتك في جهة، والسؤال وإجاباته في الجهة الأخرى.',
+  'quiz-chat': 'الأسئلة رسائل من متجرك، وإجابات العميل تبقى ظاهرة كمحادثة.',
+  'quiz-steps': 'دائرة مرقّمة لكل سؤال وتحتها إجابته، والسؤال في بطاقة تحتها.',
+};
+// فقرة بعد الأشكال: حدود كل شكل ومتى لا ينطبق
+const afterShapes = {
+  rack: `### كم يعرض كل شكل؟\n\n| الشكل | التصنيفات | القطع |\n| --- | --- | --- |\n| قطع معلّقة على قضيب (الشكل الأصلي) | تبويب لكل تصنيف، حتى 6 | حتى 30 |\n| شرائح تنفتح | تبويب لكل تصنيف، حتى 6 | حتى 7، و5 على الجوال |\n| فهرس القطع | تبويب لكل تصنيف، حتى 6 | حتى 6 |\n| رف لكل تصنيف | أول 4، لكل تصنيف رف | «أقصى عدد قطع على الرف» مقسوم على التصنيفات: 24 (الافتراضي) مع 4 تصنيفات = 6 لكل رف |\n| رفّان في السطر | أول 4، لكل تصنيف صندوق | 4 لكل تصنيف. مع 3 تصنيفات: 8 في الثالث |\n\n:::note\n«رف لكل تصنيف» و«رفّان في السطر» يحتاجان «مصدر القطع: تصنيفات» وتصنيفين أو أكثر. بدون ذلك تتوزّع القطع على رفّين بلا أسماء تصنيفات.\n:::\n\n`,
+  drop: ':::note\nالمتبقي ونسبة ما بيع من الكمية الحقيقية في سلة. إن كان عرض الكمية المتبقية مخفياً للمنتج: لا يظهر المتبقي.\n:::\n\n',
+  reviews: ':::note\nالأشكال الأربعة تعرض المراجعات نفسها، فتغيير الشكل لا يحذف شيئاً مما كتبته.\n:::\n\n',
+  journal: 'نص الزر ثابت: «اقرأ المزيد». البطاقة كلها تفتح المقال، بالزر أو بدونه.\n\n',
+  tailoring: ':::note\nالشكلان «القطعة في الوسط» و«خطوة بخطوة» لمنتج له خيارات في سلة. منتج بلا خيارات: تظهر صورته وسعره وزره فقط.\n:::\n\n',
+};
+const has = (file) => fs.existsSync(path.join(shotsDir, `${file}.webp`));
+const styles = (slug, fields) => {
+  let shots = 0;
+  const out = (styleFields[slug] || []).flatMap(([id, pre]) => {
+    const f = fields.find((x) => x.id === id), first = f?.value ?? f?.selected?.[0]?.value;
+    return (f?.options || []).filter((o) => has(`${pre}-${o.value}`) || `${pre}-${o.value}` in shapeNotes).map((o) => {
+      const file = `${pre}-${o.value}`, label = plain(o.label), note = shapeNotes[file];
+      if (has(file)) shots++;
+      return `**${pre === 'hero-lens' ? `${plain(f.label)}: ` : ''}${label}**${o.value === first && !label.includes('الأصلي') ? ' (الافتراضي)' : ''}\n\n${note ? `${note}\n\n` : ''}${has(file) ? `![${plain(f.label)}: ${label}](../../../assets/shots/${file}.webp)\n\n` : ''}`;
+    });
+  });
+  const f0 = fields.find((x) => x.id === styleFields[slug]?.[0]?.[0]), by = f0 && plain(f0.label);
+  return out.length ? `## الأشكال\n\nتختار الشكل من ${by.includes('«') ? `خيار ${by}` : `«${by}»`}.${shots ? ' اللقطات بمحتوى تجريبي.' : ''}\n\n${out.join('')}${afterShapes[slug] || ''}` : '';
+};
 
 // الإعدادات العامة: كل عنوان في «تخصيص» صفحة
 const groups = []; let g;
