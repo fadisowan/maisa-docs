@@ -8,6 +8,7 @@ export default defineConfig({
     title: 'دليل ميساء', description: 'التوثيق العربي لثيم «ميساء» على منصة سلة: البداية، والإعدادات العامة، وأقسام الصفحة الرئيسية.',
     favicon: '/favicon.svg', defaultLocale: 'root', locales: { root: { label: 'العربية', lang: 'ar', dir: 'rtl' } },
     customCss: ['./src/styles/custom.css'],
+    components: { MarkdownContent: './src/components/MarkdownContent.astro' },
     sidebar: [
       { label: 'الرئيسية', link: '/' },
       { label: 'البداية', items: [{ label: 'ابدأ هنا', slug: 'docs/start' }, { label: 'الشعار', slug: 'docs/logo' }, { label: 'ترتيب الصفحة حسب متجرك', slug: 'docs/layouts' }, { label: 'أشكال بطاقة المنتج', slug: 'docs/cards' }, { label: 'الصور', slug: 'docs/images' }] },
