@@ -97,7 +97,7 @@ const styles = (slug, fields) => {
 const groups = []; let g;
 for (const f of t.settings) {
   if (f.type === 'static') {
-    const m = f.format === 'title' && String(ar(f.value ?? f.label)).match(/<h6[^>]*>([\s\S]*?)<\/h6>([\s\S]*)/);
+    const m = f.format === 'title' && f.id.startsWith('zv_title_') && String(ar(f.value ?? f.label)).match(/<h6[^>]*>([\s\S]*?)<\/h6>([\s\S]*)/);
     if (m) groups.push((g = { slug: f.id.replace(/^zv_title_/, '').replace(/_/g, '-'), title: plain(m[1]), about: f.id === 'zv_title_places' ? 'خياراتهما في «صفحات المتجر»: الهيدر بشريط إعلانه وبحثه وقوائمه، والفوتر بألوانه وروابطه. احفظ تغييراتك قبل فتحهما.' : plain(m[2]), fields: [], notes: [] }));
     else if (f.format === 'description' && g) g.notes.push(plain(f.value ?? f.label));
   } else if (g) g.fields.push(f);
