@@ -2,7 +2,7 @@
 title: "صفحة المساعدة"
 description: "عنوانها وأسئلتها، ورابطها /help."
 sidebar:
-  order: 15
+  order: 18
 ---
 
 عنوانها وأسئلتها، ورابطها /help.

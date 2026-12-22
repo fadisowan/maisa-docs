@@ -1,0 +1,11 @@
+---
+// بطاقة رابط بصورة صغيرة، للصفحة الرئيسية. الصورة زينة داخل الرابط، فلا تصير زر تكبير
+import { Image } from 'astro:assets';
+const { title, href, description, shot, position = 'top' } = Astro.props;
+---
+
+<a class="shot-card" href={href}>
+  <Image src={shot} alt="" widths={[420, 840]} sizes="(max-width: 40rem) 92vw, 33rem" style={`object-position: ${position}`} />
+  <strong>{title}</strong>
+  <span>{description}</span>
+</a>

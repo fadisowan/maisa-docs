@@ -14,10 +14,33 @@ hero:
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import ShotCard from '../../components/ShotCard.astro';
+import header from '../../assets/shots/header-capsule.webp';
+import footer from '../../assets/shots/footer-card.webp';
+import card from '../../assets/shots/card-classic.webp';
+import light from '../../assets/shots/s-light.webp';
+
+## أهم الخيارات
+
+<div class="shots">
+  <ShotCard title="الهيدر (رأس الصفحة)" href="/maisa-docs/settings/header/" shot={header} description="كل شكل بلقطته على الكمبيوتر والجوال، واللون والقائمة والأزرار." />
+  <ShotCard title="الفوتر (تذييل الصفحة)" href="/maisa-docs/settings/footer/" shot={footer} description="كل شكل بلقطته على الكمبيوتر والجوال، والألوان، والدعوة، وما يظهر فيه." />
+  <ShotCard title="بطاقة المنتج" href="/maisa-docs/settings/card/" shot={card} position="50% 30%" description="كل شكل بلقطته، والخلفية والحركة وإطار الصورة." />
+  <ShotCard title="الألوان والوضع الداكن" href="/maisa-docs/settings/colors/" shot={light} description="هويات جاهزة أو ألوانك، والوضعان الفاتح والداكن، والشعار لكل وضع." />
+</div>
+
+<CardGrid>
+  <LinkCard title="القائمة الكبيرة" href="/maisa-docs/settings/mega/" description="صور وبطاقات منتجات داخل قائمة الهيدر." />
+  <LinkCard title="البحث" href="/maisa-docs/settings/search/" description="لوحة البحث، والكلمات والتصنيفات المقترحة." />
+  <LinkCard title="السلة" href="/maisa-docs/settings/cart/" description="ما يحدث بعد الإضافة، والسلة الجانبية، والاقتراحات." />
+  <LinkCard title="صفحة المنتج" href="/maisa-docs/settings/product/" description="المقاسات، وزر الإضافة الثابت، والشحن، والأسئلة." />
+</CardGrid>
+
+## كل الدليل
 
 <CardGrid>
   <LinkCard title="خمس خطوات للبداية" href="/maisa-docs/docs/start/" description="الشعار، واللون، والبطاقة، والصفحة الرئيسية، والجوال." />
   <LinkCard title="الأقسام" href="/maisa-docs/sections/" description="ما يقدّمه كل قسم، ومتى يناسبك، وكل خياراته." />
-  <LinkCard title="الإعدادات العامة" href="/maisa-docs/settings/" description="الألوان، والخطوط، ورأس الصفحة، وصفحة المنتج، والسلة." />
+  <LinkCard title="الإعدادات العامة" href="/maisa-docs/settings/" description="كل مجموعات الإعدادات في صفحة واحدة." />
   <LinkCard title="الدعم" href="/maisa-docs/docs/support/" description="راسلنا على واتساب." />
 </CardGrid>

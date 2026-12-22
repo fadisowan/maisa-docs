@@ -1,5 +1,6 @@
 // يبني صفحات الإعدادات والأقسام من twilight.json الخاص بالثيم: npm run sync -- <مسار مجلد الثيم>
 import fs from 'node:fs'; import path from 'node:path';
+import { top, rest, pages, explain } from './options.mjs';
 const theme = process.argv[2] || '../durra';
 const t = JSON.parse(fs.readFileSync(path.join(theme, 'twilight.json'), 'utf8'));
 const out = new URL('../src/content/docs/', import.meta.url).pathname;
@@ -17,8 +18,9 @@ function values(f) {
 // «لشكل كذا فقط»: من شروط المحرر (conditions) المرتبطة بخيار الشكل نفسه
 const shapeIds = ['layout', 'hero_style'];
 const onlyWith = (f, all) => (f.conditions || []).filter((c) => shapeIds.includes(c.id)).map((c) => all.find((x) => x.id === c.id)?.options?.find((o) => String(o.value) === String(c.value))).filter(Boolean).map((o) => `لشكل «${cell(o.label).split(':')[0]}» فقط.`).join(' ');
-const table = (fields, depth = '') => fields.filter((f) => f.type !== 'static').flatMap((f) => [
-  `| ${depth}${depth ? '' : '**'}${(cell(f.label) || 'العناصر')}${depth ? '' : '**'} | ${values(f)} | ${[cell(f.description), onlyWith(f, fields)].filter(Boolean).join(' ') || '—'} |`,
+// ملاحظة الجدول: شرح options.mjs إن وُجد وإلا وصف المحرر، ومعه رابط لعنوان الخيار في الصفحة نفسها (links)
+const table = (fields, depth = '', links = {}) => fields.filter((f) => f.type !== 'static').flatMap((f) => [
+  `| ${depth}${depth ? '' : '**'}${(cell(f.label) || 'العناصر')}${depth ? '' : '**'} | ${values(f)} | ${[explain[f.id] || cell(f.description), onlyWith(f, fields), links[f.id] && `[الشرح](#${links[f.id]})`].filter(Boolean).join(' ') || '—'} |`,
   ...(f.fields ? table(f.fields, '↳ ') : []),
 ]);
 const head = '| الخيار | القيم | ملاحظة |\n| --- | --- | --- |\n';
@@ -28,21 +30,14 @@ for (const d of ['settings', 'sections']) fs.rmSync(path.join(out, d), { recursi
 // لقطات الديمو (src/assets/shots): تظهر تحت الوصف إن وُجد ملف باسم القسم أو المجموعة
 const shotsDir = new URL('../src/assets/shots/', import.meta.url).pathname;
 const shot = (file, alt) => (fs.existsSync(path.join(shotsDir, `${file}.webp`)) ? `![${alt}](../../../assets/shots/${file}.webp)\n\n` : '');
+// لبقية المجموعات. صفحات «أهم الخيارات» لقطاتها في options.mjs تحت كل خيار
 const groupShots = {
-  places: [['ed-header', 'خيارات رأس الصفحة في محرر سلة'], ['s-footer', 'تذييل الصفحة في متجر الديمو']],
-  header: [['ed-header', 'خيارات رأس الصفحة في محرر سلة'], ['s-dark', 'رأس الصفحة داخل الواجهة في إطار واحد']],
-  footer: [['s-footer', 'تذييل الصفحة في متجر الديمو']], announce: [['s-announce', 'شريط الإعلان فوق رأس الصفحة']],
-  colors: [['ed-colors', 'خيارات الألوان والوضع الداكن في محرر سلة'], ['s-light', 'المتجر نفسه في الوضع الفاتح']],
   shapes: [['ed-shapes', 'خيارات الخط والزوايا والأزرار']], motion: [['ed-motion', 'خيارات الحركة']],
-  card: [['s-card', 'بطاقة المنتج الكلاسيكية في الوضع الفاتح'], ['best', 'بطاقة اللوحة العائمة في الوضع الداكن']],
-  'card-parts': [['s-quick', 'النظرة السريعة']], listing: [['s-listing', 'صفحة التصنيف']], product: [['s-product', 'صفحة المنتج']],
-  cart: [['s-cart', 'صفحة السلة']], search: [['s-search', 'لوحة البحث على الكمبيوتر']], home: [['ed-home', 'أقسام الصفحة الرئيسية في محرر سلة']], mega: [['s-menu', 'قائمة منسدلة بالتصنيفات الفرعية']],
+  'card-parts': [['s-quick', 'النظرة السريعة']], listing: [['s-listing', 'صفحة التصنيف']], home: [['ed-home', 'أقسام الصفحة الرئيسية في محرر سلة']],
 };
-groupShots.colors.push(['identities', 'الهويات الجاهزة السبع وألوان ميساء: رأس الصفحة وبطاقات المنتجات في كل هوية']);
-groupShots.colors.push(['band-orbit', 'مدار المنتجات في الوضع الفاتح: خلفية فاتحة تتبع لون المتجر'], ['band-offer', 'عروض مؤقتة في الوضع الفاتح'], ['band-rack', 'رفّ المنتجات في الوضع الفاتح']);
 
 // لقطة لكل شكل: ملف باسم <البادئة>-<القيمة>.webp لكل قيمة في خيار الشكل، وعنوانها اسم القيمة في المحرر
-const styleFields = { header: [['zv_header_style', 'header']], footer: [['zv_footer_style', 'footer']], card: [['zv_card_look', 'card']],
+const styleFields = { header: [['zv_header_style', 'header']], footer: [['zv_footer_style', 'footer']], card: [['zv_card_look', 'card']], announce: [['zv_announce_look', 'announce']],
   hero: [['hero_style', 'hero'], ['lens_window', 'hero-lens']], vitrine: [['layout', 'vitrine']], best: [['layout', 'best']], categories: [['layout', 'categories']],
   words: [['layout', 'words']], bundle: [['layout', 'bundle']], fragrance: [['layout', 'fragrance']], chapters: [['display_mode', 'chapters']], tailoring: [['layout', 'tailoring']],
   rack: [['layout', 'rack']], drop: [['layout', 'drop']], reviews: [['layout', 'reviews']], journal: [['read_more', 'journal']], quiz: [['layout', 'quiz']] };
@@ -98,12 +93,55 @@ const groups = []; let g;
 for (const f of t.settings) {
   if (f.type === 'static') {
     const m = f.format === 'title' && f.id.startsWith('zv_title_') && String(ar(f.value ?? f.label)).match(/<h6[^>]*>([\s\S]*?)<\/h6>([\s\S]*)/);
-    if (m) groups.push((g = { slug: f.id.replace(/^zv_title_/, '').replace(/_/g, '-'), title: plain(m[1]), about: f.id === 'zv_title_places' ? 'خياراتهما في «صفحات المتجر»: الهيدر بشريط إعلانه وبحثه وقوائمه، والفوتر بألوانه وروابطه. احفظ تغييراتك قبل فتحهما.' : plain(m[2]), fields: [], notes: [] }));
+    if (m) groups.push((g = { slug: f.id.replace(/^zv_title_/, '').replace(/_/g, '-'), title: plain(m[1]), about: f.id === 'zv_title_places' ? 'خياراتهما في «صفحات المتجر»: الهيدر ببحثه وقوائمه، والفوتر بألوانه ودعوته. احفظ تغييراتك قبل فتحهما.' : plain(m[2]), fields: [], notes: [] }));
     else if (f.format === 'description' && g) g.notes.push(plain(f.value ?? f.label));
   } else if (g) g.fields.push(f);
 }
-groups.forEach((x, i) => write('settings', x.slug, x.title, x.about, `${x.about}\n\n${(groupShots[x.slug] || []).map(([f, a]) => shot(f, a)).join('')}${x.notes.map((n) => `:::note\n${n}\n:::\n`).join('\n')}\n${styles(x.slug, x.fields)}${table(x.fields).length ? (styles(x.slug, x.fields) ? '## الخيارات\n\n' : '') + head + table(x.fields).join('\n') : ''}`, i + 2));
-write('settings', 'index', 'الإعدادات العامة', 'كل مجموعات الإعدادات في ثيم ميساء', `تجدها في لوحة سلة ← «تصميم المتجر» ← «تخصيص». لكل خيار قيمة جاهزة، فلا يلزمك تغيير شيء حتى يعمل المتجر.\n\n| المجموعة | ما فيها |\n| --- | --- |\n${groups.map((x) => `| [${x.title}](/maisa-docs/settings/${x.slug}/) | ${x.about} |`).join('\n')}`, 1);
+// صفحة من options.mjs: السطر الأول ومكانها، ثم الأشكال، ثم خيار تحت خيار بلقطته، ثم جدول كل الخيارات
+const slugOf = (h) => plain(h).toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+// at: أين تبدأ اللقطة الشريطية على الجوال: end من يسارها حيث الأيقونات، وmid من وسطها، وبدونه من يمينها
+const img = ([file, alt, at]) => { if (!has(file)) throw new Error(`لقطة ناقصة: ${file}`); const md = `![${alt}](../../../assets/shots/${file}.webp)\n\n`; return at ? `<div class="at-${at}">\n\n${md}</div>\n\n` : md; };
+const imgs = (list = []) => list.map(img).join(''), phone = (list) => (list?.length ? `<div class="phone">\n\n${imgs(list)}</div>\n\n` : '');
+const first = (f) => f.value ?? f.selected?.[0]?.value;
+function page(x, p) {
+  const styled = styleFields[x.slug]?.[0]?.[0];
+  const field = (id) => { const f = x.fields.find((y) => y.id === id); if (!f) throw new Error(`خيار غير موجود في الثيم: ${id}`); return f; };
+  const links = styled ? { [styled]: slugOf('الأشكال') } : {}, out = [`${p.lead}\n\n**أين تجده؟** في محرر سلة: ${p.where}.\n\n${p.more ? `${p.more}\n\n` : ''}${x.notes.map((n) => `:::note\n${n}\n:::\n\n`).join('')}`];
+  if (p.intro) out.push(`## ${p.introTitle}\n\n${p.introText ? `${p.introText}\n\n` : ''}${imgs(p.intro)}${phone(p.introPhone)}${p.introAfter || ''}`);
+  const [[styleId, pre] = []] = styleFields[x.slug] || [];
+  if (styleId) {
+    const f = field(styleId), s = p.shapes;
+    out.push(`## الأشكال\n\nتختار الشكل من «${plain(f.label)}».${s.note ? ` ${s.note}` : ''}\n\n`);
+    for (const o of f.options) {
+      const file = `${pre}-${o.value}`, label = plain(o.label), mobile = has(`${file}-phone`) ? [`${file}-phone`, `${label.split(':')[0]}، على الجوال`] : null;
+      out.push(`### ${label}\n\n${[o.value === first(f) && '**الافتراضي.**', s[o.value]].filter(Boolean).join(' ')}\n\n${s.pair && mobile ? `<div class="pair">\n\n${img([file, `${label.split(':')[0]}، على الكمبيوتر`])}${img(mobile)}</div>\n\n` : `${img([file, `${plain(f.label)}: ${label}`, s.at])}${phone(mobile && [mobile])}`}${imgs(s.extra?.[o.value])}`.replace(/\n{3,}/g, '\n\n'));
+    }
+    out.push(phone(p.phoneAfterShapes));
+  }
+  for (const b of p.blocks) {
+    const ids = b.ids || (b.id ? [b.id] : []), f = ids[0] && field(ids[0]), h = b.title || plain(f.label), shots = b.shots || {};
+    ids.forEach((id) => { field(id); links[id] = slugOf(h); });
+    const def = f && first(f), list = f && !b.ids && f.options?.length && (b.values || shots[f.options[0].value] || b.auto) ? f.options : [];
+    let body = b.text || plain(f.description);
+    if (f?.format === 'switch') body = `**${def ? 'مشغّل من البداية' : 'متوقف حتى تشغّله'}.** ${body}`;
+    if (b.auto) body = [body, f.fields?.length && `لكل عنصر: ${f.fields.map((y) => `«${plain(y.label)}»`).join('، ')}.`].filter(Boolean).join(' ');
+    const values = list.map((o) => ({ o, text: b.values?.[o.value], pics: shots[o.value] })).filter((v) => b.auto || v.text || v.pics);
+    const line = ({ o, text, pics }) => `**${plain(o.label)}**${o.value === def && !plain(o.label).includes('الافتراضي') ? ' (الافتراضي)' : ''}${text ? `: ${text}` : ''}`;
+    const bare = values.filter((v) => !v.pics && !v.text);
+    // قيم بلقطات: كل قيمة فقرة ولقطتها تحتها. بلا لقطات: قائمة قصيرة
+    out.push(`## ${h}\n\n${body}\n\n${values.some((v) => v.pics) ? values.filter((v) => v.pics || v.text).map((v) => `${line(v)}\n\n${imgs(v.pics)}`).join('') + bare.map((v) => `- ${line(v)}\n`).join('') + (bare.length ? '\n' : '') : values.length ? `${values.map((v) => `- ${line(v)}`).join('\n')}\n\n` : ''}${b.small ? phone(shots['']) : imgs(shots[''])}${imgs(b.after)}${b.tail ? `${b.tail}\n\n` : ''}${phone(b.phone)}${imgs(b.after2)}${b.after3 ? `${b.after3}\n\n` : ''}`);
+  }
+  out.push(`## كل الخيارات\n\n${head}${table(x.fields, '', links).join('\n')}\n\n${imgs(p.end)}`);
+  return out.join('').trimEnd();
+}
+const order = [...top, ...rest], missing = groups.filter((x) => !order.includes(x.slug)).map((x) => x.slug);
+if (missing.length) console.warn('مجموعة جديدة بلا مكان في options.mjs، أُضيفت آخر القائمة:', missing.join('، '));
+groups.sort((a, b) => [a, b].map((x) => (order.includes(x.slug) ? order.indexOf(x.slug) : 99)).reduce((m, n) => m - n));
+for (const x of groups) { const p = pages[x.slug]; if (p) { x.title = p.title; x.about = p.lead; } x.top = top.includes(x.slug); }
+const places = 'روابط القائمة تختارها من «اختر القائمة» في أول الصفحة، وترتّبها من «القوائم» في لوحة سلة.\n\n| الصفحة | ما فيها | الشرح |\n| --- | --- | --- |\n| **الهيدر** | الشكل واللون والتثبيت والقائمة | [الهيدر](/maisa-docs/settings/header/) |\n| **الهيدر** | نص حقل البحث والكلمات والتصنيفات المقترحة | [البحث](/maisa-docs/settings/search/) |\n| **الهيدر** | صور القائمة وبطاقات المنتجات فيها | [القائمة الكبيرة](/maisa-docs/settings/mega/) |\n| **الفوتر** | الشكل واللون والدعوة وما يظهر فيه | [الفوتر](/maisa-docs/settings/footer/) |\n';
+groups.forEach((x, i) => write('settings', x.slug, x.title, x.about, pages[x.slug] ? page(x, pages[x.slug]) : `${x.about}\n\n${x.slug === 'places' ? `${places}\n${shot('ed-header', 'أول صفحة «الهيدر» في محرر سلة')}` : ''}${(groupShots[x.slug] || []).map(([f, a]) => shot(f, a)).join('')}${x.notes.map((n) => `:::note\n${n}\n:::\n`).join('\n')}\n${table(x.fields).length ? head + table(x.fields).join('\n') : ''}`, i + 2));
+const rows = (list) => `| المجموعة | ما فيها |\n| --- | --- |\n${list.map((x) => `| [${x.title}](/maisa-docs/settings/${x.slug}/) | ${x.about} |`).join('\n')}`;
+write('settings', 'index', 'الإعدادات العامة', 'كل مجموعات الإعدادات في ثيم ميساء', `تجدها في لوحة سلة ← «تصميم المتجر» ← «تخصيص». لكل خيار قيمة جاهزة، فلا يلزمك تغيير شيء حتى يعمل المتجر.\n\n## أهم الخيارات\n\n${rows(groups.filter((x) => x.top))}\n\n## بقية الإعدادات\n\nبترتيب تجهيز المتجر.\n\n${rows(groups.filter((x) => !x.top))}`, 1);
 
 // الأقسام
 const own = t.components.filter((c) => c.path.startsWith('home.zv-')), salla = t.components.filter((c) => !own.includes(c));
@@ -113,5 +151,5 @@ const about = (c) => plain(c.fields.find((f) => f.type === 'static' && f.id === 
 t.components.forEach((c) => write('sections', slug(c), name(c), about(c), `${about(c)}\n\n${c.path.startsWith('home.zv-') ? shot(slug(c), `قسم «${name(c)}» في متجر الديمو`) : ''}${own.includes(c) ? styles(slug(c), c.fields) : ''}## خيارات القسم\n\n${head}${table(c.fields).join('\n')}`, own.includes(c) ? own.indexOf(c) + 2 : 100 + salla.indexOf(c)));
 const list = (cs) => `| القسم | ما هو، ومتى يناسبك |\n| --- | --- |\n${cs.map((c) => `| [${name(c)}](/maisa-docs/sections/${slug(c)}/) | ${about(c)} |`).join('\n')}`;
 write('sections', 'index', 'أقسام الصفحة الرئيسية', 'كل الأقسام المتاحة في ثيم ميساء', `أضف القسم من «تخصيص» ← «الصفحة الرئيسية»، ثم رتّبه بالسحب. الصفحة الأنسب من 6 إلى 9 أقسام.\n\n${shot('ed-home', 'أقسام الصفحة الرئيسية في محرر سلة')}## أقسام ميساء (${own.length})\n\n${list(own)}\n\n## أقسام إضافية (${salla.length})\n\n${list(salla)}`, 1);
-fs.writeFileSync(new URL('../src/data/site.json', import.meta.url), JSON.stringify({ groups: groups.map(({ slug, title }) => ({ slug, title })), own: own.map((c) => ({ slug: slug(c), title: name(c) })), salla: salla.map((c) => ({ slug: slug(c), title: name(c) })) }, null, 1));
+fs.writeFileSync(new URL('../src/data/site.json', import.meta.url), JSON.stringify({ groups: groups.map(({ slug, title, top }) => ({ slug, title, top })), own: own.map((c) => ({ slug: slug(c), title: name(c) })), salla: salla.map((c) => ({ slug: slug(c), title: name(c) })) }, null, 1));
 console.log(groups.length, 'مجموعة،', own.length, 'قسماً من ميساء،', salla.length, 'من سلة');

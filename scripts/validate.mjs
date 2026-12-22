@@ -7,6 +7,8 @@ if (!fs.existsSync(path.join(dist, '404.html'))) problems.push('صفحة ناق�
 for (const f of html) {
   const h = fs.readFileSync(f, 'utf8'), text = h.replace(/<(script|style|code)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
   if (text.includes('**')) problems.push('علامات ** ظاهرة: ' + path.relative(dist, f));
+  const ids = new Set([...h.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  for (const [, a] of h.matchAll(/href="#([^"]+)"/g)) if (!ids.has(decodeURIComponent(a))) problems.push(`عنوان غير موجود في ${path.relative(dist, f)}: #${decodeURIComponent(a)}`);
   for (const [, u] of h.matchAll(/(?:href|src)="([^"#?]+)[^"]*"/g)) { if (!u.startsWith(base)) continue; const x = path.join(dist, decodeURI(u.slice(base.length))); if (!(fs.existsSync(x) && (fs.statSync(x).isFile() || fs.existsSync(path.join(x, 'index.html'))))) problems.push(`رابط مكسور في ${path.relative(dist, f)}: ${u}`); }
 }
 if (problems.length) { console.error([...new Set(problems)].join('\n')); process.exit(1); }

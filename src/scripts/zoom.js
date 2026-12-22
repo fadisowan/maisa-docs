@@ -10,7 +10,9 @@ for (const img of images) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'zoom-open';
   b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-label', `تكبير الصورة: ${img.alt || 'صورة من الدليل'}`);
+  if (img.getAttribute('width') / img.getAttribute('height') > 3.2) b.classList.add('zoom-slim');
   img.replaceWith(b); b.append(img);
+  if (b.closest('.at-mid')) b.scrollLeft = (b.clientWidth - b.scrollWidth) / 2;
   b.addEventListener('click', () => open(b, img));
 }
 

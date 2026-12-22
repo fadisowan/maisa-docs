@@ -18,10 +18,29 @@
 .phones > * + * { margin-top: 0 !important; }
 .sl-markdown-content img { border: 1px solid var(--sl-color-gray-5); }
 @media (max-width: 40rem) { .phones { grid-template-columns: repeat(3, 68%); overflow-x: auto; scroll-snap-type: x proximity; } .phones p { scroll-snap-align: start; } }
+/* لقطة الجوال بعرض الجوال، لا بعرض الصفحة */
+.phone { max-width: 18rem; }
+/* الشكل على الكمبيوتر وبجانبه على الجوال */
+.pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.pair p, .pair > * + * { margin: 0 !important; }
+@media (max-width: 40rem) { .pair { grid-template-columns: minmax(0, 1fr); } .pair > :last-child { max-width: 14rem; } }
+/* بطاقات الصفحة الرئيسية بصورة (src/components/ShotCard.astro) */
+.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-block-end: 1.5rem; }
+.sl-markdown-content .shot-card { display: flex; flex-direction: column; margin: 0; padding-bottom: 1rem; overflow: hidden; border: 1px solid var(--sl-color-gray-5); border-radius: 18px; color: var(--sl-color-gray-3); line-height: 1.7; text-decoration: none; }
+.sl-markdown-content .shot-card:hover { border-color: var(--sl-color-accent); }
+.shot-card:focus-visible { outline: 3px solid var(--sl-color-accent); outline-offset: 3px; }
+.sl-markdown-content .shot-card img { width: 100%; height: auto; aspect-ratio: 16 / 5; object-fit: cover; border: 0; border-bottom: 1px solid var(--sl-color-gray-5); border-radius: 0; }
+.shot-card :is(strong, span) { margin: 0 1.25rem; }
+.shot-card strong { margin-top: .9rem; color: var(--sl-color-white); font-size: var(--sl-text-h4); }
+@media (max-width: 40rem) { .shots { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
 /* تكبير الصور (src/scripts/zoom.js): علامة العدسة على الصورة، ثم نافذة العرض */
 .zoom-open { position: relative; display: block; width: fit-content; max-width: 100%; margin: 0; padding: 0; border: 0; border-radius: 18px; background: none; color: inherit; font: inherit; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
 .zoom-open::after { content: ''; position: absolute; inset-block-end: min(.7rem, 10%); inset-inline-end: .7rem; height: min(2.1rem, 80%); aspect-ratio: 1; border-radius: 50%; border: 1px solid rgb(255 255 255 / .5); opacity: .92; pointer-events: none;
   background: rgb(18 10 13 / .78) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6'/%3E%3C/svg%3E") center / 55% no-repeat; }
+/* الصورة الشريطية: العلامة على حافتها السفلية في الوسط، فلا تغطي أيقونات الشريط */
+.zoom-slim::after { inset-block-end: -.75rem; inset-inline-end: calc(50% - .75rem); height: 1.5rem; }
+/* وعلى الجوال تُعرض أكبر وتُسحب جانبياً، فالشريط كاملاً بعرض الجوال لا يُقرأ */
+@media (max-width: 40rem) { :not(.phone, .pair) > p > .zoom-slim, .pair > :first-child > .zoom-slim { overflow-x: auto; overscroll-behavior-x: contain; } :not(.phone, .pair) > p > .zoom-slim img, .pair > :first-child > .zoom-slim img { width: 40rem; max-width: none; } :not(.phone, .pair) > p > .zoom-slim::after, .pair > :first-child > .zoom-slim::after { display: none; } .at-end .zoom-slim { direction: ltr; } }
 .zoom-open::before { content: ''; position: absolute; inset: -4px 0; }
 .zoom-open:hover::after, .zoom-open:focus-visible::after { opacity: 1; background-color: #7a1c38; }
 .zoom-open:focus-visible { outline: 3px solid var(--sl-color-accent); outline-offset: 3px; }

@@ -1,76 +1,94 @@
 {
  "groups": [
   {
-   "slug": "places",
-   "title": "رأس الصفحة وتذييلها"
-  },
-  {
-   "slug": "colors",
-   "title": "الألوان والوضع الداكن"
-  },
-  {
-   "slug": "shapes",
-   "title": "الخطوط والأشكال"
-  },
-  {
-   "slug": "motion",
-   "title": "الحركة"
-  },
-  {
-   "slug": "card",
-   "title": "بطاقة المنتج: الشكل"
-  },
-  {
-   "slug": "card-parts",
-   "title": "بطاقة المنتج: المحتوى والشراء"
-  },
-  {
-   "slug": "home",
-   "title": "أقسام سلة في الصفحة الرئيسية"
-  },
-  {
-   "slug": "listing",
-   "title": "صفحات التصنيف والبحث"
-  },
-  {
-   "slug": "product",
-   "title": "صفحة المنتج"
-  },
-  {
-   "slug": "cart",
-   "title": "السلة"
-  },
-  {
-   "slug": "announce",
-   "title": "شريط الإعلان والتوقيت"
-  },
-  {
-   "slug": "whatsapp",
-   "title": "واتساب"
-  },
-  {
-   "slug": "extras",
-   "title": "مزايا عامة"
-  },
-  {
-   "slug": "help",
-   "title": "صفحة المساعدة"
-  },
-  {
    "slug": "header",
-   "title": "رأس الصفحة"
-  },
-  {
-   "slug": "search",
-   "title": "البحث"
-  },
-  {
-   "slug": "mega",
-   "title": "القائمة الكبيرة"
+   "title": "الهيدر (رأس الصفحة)",
+   "top": true
   },
   {
    "slug": "footer",
-   "title": "تذييل الصفحة"
+   "title": "الفوتر (تذييل الصفحة)",
+   "top": true
+  },
+  {
+   "slug": "colors",
+   "title": "الألوان والوضع الداكن",
+   "top": true
+  },
+  {
+   "slug": "card",
+   "title": "بطاقة المنتج: الشكل",
+   "top": true
+  },
+  {
+   "slug": "mega",
+   "title": "القائمة الكبيرة",
+   "top": true
+  },
+  {
+   "slug": "search",
+   "title": "البحث",
+   "top": true
+  },
+  {
+   "slug": "cart",
+   "title": "السلة",
+   "top": true
+  },
+  {
+   "slug": "product",
+   "title": "صفحة المنتج",
+   "top": true
+  },
+  {
+   "slug": "shapes",
+   "title": "الخطوط والأشكال",
+   "top": false
+  },
+  {
+   "slug": "card-parts",
+   "title": "بطاقة المنتج: المحتوى والشراء",
+   "top": false
+  },
+  {
+   "slug": "home",
+   "title": "أقسام سلة في الصفحة الرئيسية",
+   "top": false
+  },
+  {
+   "slug": "listing",
+   "title": "صفحات التصنيف والبحث",
+   "top": false
+  },
+  {
+   "slug": "announce",
+   "title": "شريط الإعلان والتوقيت",
+   "top": false
+  },
+  {
+   "slug": "whatsapp",
+   "title": "واتساب",
+   "top": false
+  },
+  {
+   "slug": "motion",
+   "title": "الحركة",
+   "top": false
+  },
+  {
+   "slug": "extras",
+   "title": "مزايا عامة",
+   "top": false
+  },
+  {
+   "slug": "help",
+   "title": "صفحة المساعدة",
+   "top": false
+  },
+  {
+   "slug": "places",
+   "title": "رأس الصفحة وتذييلها",
+   "top": false
   }
  ],
  "own": [
