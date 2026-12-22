@@ -1,6 +1,6 @@
 // يبني صفحات الإعدادات والأقسام من twilight.json الخاص بالثيم: npm run sync -- <مسار مجلد الثيم>
 import fs from 'node:fs'; import path from 'node:path';
-import { top, rest, pages, explain } from './options.mjs';
+import { top, rest, pages, explain, explainIn, tips } from './options.mjs';
 const theme = process.argv[2] || '../durra';
 const t = JSON.parse(fs.readFileSync(path.join(theme, 'twilight.json'), 'utf8'));
 const out = new URL('../src/content/docs/', import.meta.url).pathname;
@@ -19,9 +19,9 @@ function values(f) {
 const shapeIds = ['layout', 'hero_style'];
 const onlyWith = (f, all) => (f.conditions || []).filter((c) => shapeIds.includes(c.id)).map((c) => all.find((x) => x.id === c.id)?.options?.find((o) => String(o.value) === String(c.value))).filter(Boolean).map((o) => `لشكل «${cell(o.label).split(':')[0]}» فقط.`).join(' ');
 // ملاحظة الجدول: شرح options.mjs إن وُجد وإلا وصف المحرر، ومعه رابط لعنوان الخيار في الصفحة نفسها (links)
-const table = (fields, depth = '', links = {}) => fields.filter((f) => f.type !== 'static').flatMap((f) => [
-  `| ${depth}${depth ? '' : '**'}${(cell(f.label) || 'العناصر')}${depth ? '' : '**'} | ${values(f)} | ${[explain[f.id] || cell(f.description), onlyWith(f, fields), links[f.id] && `[الشرح](#${links[f.id]})`].filter(Boolean).join(' ') || '—'} |`,
-  ...(f.fields ? table(f.fields, '↳ ') : []),
+const table = (fields, depth = '', links = {}, at = '') => fields.filter((f) => f.type !== 'static').flatMap((f) => [
+  `| ${depth}${depth ? '' : '**'}${(cell(f.label) || 'العناصر')}${depth ? '' : '**'} | ${values(f)} | ${[explainIn[`${at}.${f.id}`] || explain[f.id] || cell(f.description), onlyWith(f, fields), links[f.id] && `[الشرح](#${links[f.id]})`].filter(Boolean).join(' ') || '—'} |`,
+  ...(f.fields ? table(f.fields, '↳ ', {}, at) : []),
 ]);
 const head = '| الخيار | القيم | ملاحظة |\n| --- | --- | --- |\n';
 const write = (dir, slug, title, description, body, order) => { fs.mkdirSync(path.join(out, dir), { recursive: true }); fs.writeFileSync(path.join(out, dir, `${slug}.md`), `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\nsidebar:\n  order: ${order}\n---\n\n${body}\n`); };
@@ -148,7 +148,7 @@ const own = t.components.filter((c) => c.path.startsWith('home.zv-')), salla = t
 const name = (c) => ar(c.title).replace(/^ميساء: /, ''), short = (c) => c.path.replace('home.', '').replace(/^zv-/, ''), slug = (c) => (salla.includes(c) && own.some((o) => short(o) === short(c)) ? `salla-${short(c)}` : short(c));
 const noAbout = { 'home.zv-recent': 'المنتجات التي شاهدها العميل في متجرك. لا يظهر القسم لمن لم يفتح أي منتج بعد.', 'home.zv-coupons': 'بطاقات بأكواد الخصم ينسخها العميل بضغطة. أنشئ الكوبون نفسه في سلة أولاً. لا يظهر القسم بدون كوبون.', 'home.zv-tiers': 'مستويات الخصم في متجرك، مرتبة من الأقل إلى الأعلى. أنشئ العرض نفسه في سلة أولاً. لا يظهر القسم بدون مستويات.' };
 const about = (c) => plain(c.fields.find((f) => f.type === 'static' && f.id === 'zv_about')?.value) || noAbout[c.path] || 'قسم من أقسام سلة الأساسية بتصميم ميساء.';
-t.components.forEach((c) => write('sections', slug(c), name(c), about(c), `${about(c)}\n\n${c.path.startsWith('home.zv-') ? shot(slug(c), `قسم «${name(c)}» في متجر الديمو`) : ''}${own.includes(c) ? styles(slug(c), c.fields) : ''}## خيارات القسم\n\n${head}${table(c.fields).join('\n')}`, own.includes(c) ? own.indexOf(c) + 2 : 100 + salla.indexOf(c)));
+t.components.forEach((c) => write('sections', slug(c), name(c), about(c), `${about(c)}\n\n${c.path.startsWith('home.zv-') ? shot(slug(c), `قسم «${name(c)}» في متجر الديمو`) : ''}${tips[c.path] ? `:::note\n${tips[c.path]}\n:::\n\n` : ''}${own.includes(c) ? styles(slug(c), c.fields) : ''}## خيارات القسم\n\n${head}${table(c.fields, '', {}, c.path).join('\n')}`, own.includes(c) ? own.indexOf(c) + 2 : 100 + salla.indexOf(c)));
 const list = (cs) => `| القسم | ما هو، ومتى يناسبك |\n| --- | --- |\n${cs.map((c) => `| [${name(c)}](/maisa-docs/sections/${slug(c)}/) | ${about(c)} |`).join('\n')}`;
 write('sections', 'index', 'أقسام الصفحة الرئيسية', 'كل الأقسام المتاحة في ثيم ميساء', `أضف القسم من «تخصيص» ← «الصفحة الرئيسية»، ثم رتّبه بالسحب. الصفحة الأنسب من 6 إلى 9 أقسام.\n\n${shot('ed-home', 'أقسام الصفحة الرئيسية في محرر سلة')}## أقسام ميساء (${own.length})\n\n${list(own)}\n\n## أقسام إضافية (${salla.length})\n\n${list(salla)}`, 1);
 fs.writeFileSync(new URL('../src/data/site.json', import.meta.url), JSON.stringify({ groups: groups.map(({ slug, title, top }) => ({ slug, title, top })), own: own.map((c) => ({ slug: slug(c), title: name(c) })), salla: salla.map((c) => ({ slug: slug(c), title: name(c) })) }, null, 1));
