@@ -1,0 +1,9 @@
+---
+// البحث كما هو، وبجانبه كبسة «جهّز متجرك» الظاهرة أعلى كل صفحات التوثيق
+import Default from '@astrojs/starlight/components/Search.astro';
+const href = '/maisa-docs/docs/start/';
+const here = Astro.url.pathname.replace(/\/?$/, '/') === href;
+---
+
+<Default />
+<a class="setup-link" href={href} aria-current={here ? 'page' : undefined}>جهّز متجرك</a>

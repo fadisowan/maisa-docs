@@ -64,3 +64,14 @@
 .zoom-text .zoom-hint { font-size: .8rem; color: #cdb8b1; }
 @media (prefers-reduced-motion: no-preference) { .zoom-box[open] { animation: zoom-in .18s ease-out; } @keyframes zoom-in { from { opacity: 0; } } }
 @media print { .zoom-open::after { display: none; } }
+/* كبسة «جهّز متجرك» أعلى كل الصفحات (src/components/Search.astro) */
+.setup-link { flex: none; display: inline-flex; align-items: center; min-height: 2.5rem; margin-inline-start: .75rem; padding: 0 1.1rem; border-radius: 999px; background: #7a1c38; color: #fff; font-size: var(--sl-text-sm); font-weight: 700; white-space: nowrap; text-decoration: none; }
+.setup-link:hover { background: #96284a; }
+:root[data-theme='dark'] .setup-link { background: #e7b9a4; color: #1d0d13; }
+:root[data-theme='dark'] .setup-link:hover { background: #f3d6c8; }
+.setup-link:focus-visible { outline: 3px solid var(--sl-color-accent); outline-offset: 3px; }
+@media (max-width: 50rem) { .setup-link { margin-inline: .25rem 0; padding: 0 .9rem; } }
+@media (max-width: 22rem) { .setup-link { padding: 0 .65rem; font-size: var(--sl-text-xs); } }
+/* لقطة لوحة المحرر: بعرض يقرؤه العميل، لا بعرض الصفحة */
+.where { max-width: 32rem; }
+.sl-badge { font-family: inherit; }
