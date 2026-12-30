@@ -12,7 +12,7 @@ export default defineConfig({
     customCss: ['./src/styles/custom.css'],
     components: { Search: './src/components/Search.astro', MarkdownContent: './src/components/MarkdownContent.astro' },
     sidebar: [
-      { label: 'جهّز متجرك في 7 خطوات', slug: 'docs/start', badge: { text: 'ابدأ هنا', variant: 'tip' } },
+      { label: 'جهّز متجرك في 7 خطوات', slug: 'docs/start', badge: { text: 'ابدأ هنا', variant: 'default' } },
       { label: 'الرئيسية', link: '/' },
       { label: 'أدلة سريعة', items: [{ label: 'الشعار', slug: 'docs/logo' }, { label: 'ترتيب الصفحة حسب متجرك', slug: 'docs/layouts' }, { label: 'أشكال بطاقة المنتج', slug: 'docs/cards' }, { label: 'الصور', slug: 'docs/images' }] },
       { label: 'أهم الخيارات', items: groups(true) },
